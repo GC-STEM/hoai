@@ -57,8 +57,7 @@ information and resources.
 Explore current and past Hour of AI events, including session
 agendas, activities, and supporting resources.
 
-- [2026 Hour of AI](events/2026/README.md)
-- [All Events](events/README.md)
+- [2026 Hour of AI]([events/2026/README.md](https://career360.snhu.edu/events/2026/12/08/hour-of-ai-activities-a-celebration-of-coding-and-computer-science-for-everyone/))
 
 ## Contributing
 
