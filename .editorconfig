@@ -1,120 +1,26 @@
-# GC-STEM common EditorConfig baseline
+# GC-STEM Hour of AI EditorConfig
 # https://editorconfig.org/
-#
-# Keep end-of-line settings aligned with the repository's .gitattributes file.
-# Student-submitted files generally use CRLF for Brightspace compatibility.
-# Configuration files, Unix/macOS scripts, and selected structured files use LF.
 
 root = true
 
-
-# ---------------------------------------------------------------------------
-# Common text-file settings
-# ---------------------------------------------------------------------------
-
 [*]
 charset = utf-8
+end_of_line = lf
 insert_final_newline = true
 indent_style = space
 trim_trailing_whitespace = true
 
-
-# ---------------------------------------------------------------------------
-# Student-submitted source code
-# ---------------------------------------------------------------------------
-
-[*.{c,cc,cpp,cs,cxx,go,h,hh,hpp,java,jl,js,jsx,kt,kts,m,php,py,r,rb,rs,sas,scala,sps,swift,ts,tsx}]
-end_of_line = crlf
-
-[*.R]
-end_of_line = crlf
-
-
-# ---------------------------------------------------------------------------
-# Student-submitted database and query files
-# ---------------------------------------------------------------------------
-
-[*.{cql,cypher,dbml,ddl,dml,prisma,sql}]
-end_of_line = crlf
-
-
-# ---------------------------------------------------------------------------
-# Student-submitted markup, documentation, and text data
-# ---------------------------------------------------------------------------
-
-[*.{csv,css,htm,html,jsonl,md,ndjson,pseudo,qmd,rmd,scss,tsv,txt}]
-end_of_line = crlf
-
-[*.Rmd]
-end_of_line = crlf
-
-
-# ---------------------------------------------------------------------------
-# Machine-generated structured files
-# ---------------------------------------------------------------------------
-
-[*.{drawio,ipynb,json,xml}]
-end_of_line = lf
-
-
-# ---------------------------------------------------------------------------
-# Unix/macOS executable scripts
-# ---------------------------------------------------------------------------
-
-[*.{bash,command,sh,zsh}]
-end_of_line = lf
-
-
-# ---------------------------------------------------------------------------
-# Unix-oriented build and container files
-# ---------------------------------------------------------------------------
-
-[Dockerfile]
-end_of_line = lf
-
-[*.dockerfile]
-end_of_line = lf
-
-[Makefile]
-end_of_line = lf
-
-[makefile]
-end_of_line = lf
-
-
-# ---------------------------------------------------------------------------
-# Configuration files
-# ---------------------------------------------------------------------------
-
-[*.{cfg,conf,ini,toml,yaml,yml}]
-end_of_line = lf
-
-[.editorconfig]
-end_of_line = lf
-
-
-# ---------------------------------------------------------------------------
-# Windows scripts
-# ---------------------------------------------------------------------------
-
-[*.{bat,cmd,ps1}]
-end_of_line = crlf
-
-
-# ---------------------------------------------------------------------------
-# Language- and format-specific indentation
-# ---------------------------------------------------------------------------
+[*.md]
+trim_trailing_whitespace = false
 
 [*.py]
 indent_size = 4
 
-[*.{json,yaml,yml}]
+[*.{json,yaml,yml,toml}]
 indent_size = 2
 
+[*.{bat,cmd}]
+end_of_line = crlf
 
-# ---------------------------------------------------------------------------
-# Markdown
-# ---------------------------------------------------------------------------
-
-[*.md]
-trim_trailing_whitespace = false
+[Makefile]
+indent_style = tab
