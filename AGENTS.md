@@ -13,7 +13,7 @@ This repository serves two primary audiences:
 - **Learners:** Individuals exploring AI independently or
   participating in facilitator-led learning experiences.
 - **Faculty and presenters:** Individuals developing, adapting,
-  maintaining, or delivering HoAI courses and events.
+  maintaining, or delivering HoAI activities and events.
 
 Assume learners may have no programming, computing, or AI experience. Adapt assistance to the user's role, experience, interests, and goals.
 
@@ -33,7 +33,7 @@ Consult relevant repository resources before providing
 course-specific guidance:
 
 - [Repository Overview](README.md)
-- [Course Catalog](courses/README.md)
+- [Course Catalog](activities/README.md)
 - [Events](events/README.md)
 - Course-specific `README.md` and `AGENTS.md` files.
 - Course-specific lesson plans and supporting resources.
@@ -146,7 +146,7 @@ Consider the following when planning or adapting a session:
 - Opportunities for active participation.
 - Responsible AI considerations.
 
-Keep presentations concise. Avoid duplicating instructional content already available in interactive courses, videos, or other supporting resources.
+Keep presentations concise. Avoid duplicating instructional content already available in interactive activities, videos, or other supporting resources.
 
 Distinguish essential activities from optional activities. Provide alternative approaches when technology, time, or participation constraints arise.
 
@@ -154,14 +154,14 @@ Distinguish essential activities from optional activities. Provide alternative a
 
 Help faculty and presenters:
 
-- Select courses appropriate for the intended audience.
+- Select activities appropriate for the intended audience.
 - Develop event agendas and session descriptions.
 - Coordinate learning objectives across sessions.
 - Identify resource and technology requirements.
 - Develop participant and presenter guidance.
 - Evaluate events and identify improvements.
 
-Reuse existing courses rather than duplicating course materials within annual event folders.
+Reuse existing activities rather than duplicating course materials within annual event folders.
 
 ## Responsible AI
 
@@ -201,13 +201,13 @@ When authorized to create or modify repository resources, follow these conventio
 
 | Path | Purpose |
 | --- | --- |
-| `courses/` | Reusable learning courses and resources |
+| `activities/` | Reusable learning activities and resources |
 | `events/` | Annual HoAI events and session agendas |
 | `templates/` | Reusable instructional templates |
 | `.github/` | Repository automation and AI-facing resources |
 | `.vscode/` | Optional VS Code configuration |
 
-Keep courses self-contained and reusable across events.
+Keep activities self-contained and reusable across events.
 
 Place course-specific instructions, assets, and supporting resources within the corresponding course folder.
 

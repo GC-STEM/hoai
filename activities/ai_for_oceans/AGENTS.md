@@ -24,7 +24,7 @@ Consult the following resources when providing course-specific guidance:
 - [Lesson Plan](lesson_plan.md)
 - [Presentation](presentation.pptx)
 - [Interactive Course](https://code.org/oceans)
-- [Original Code.org Lesson Plan](https://studio.code.org/courses/oceans/units/1/lessons/1)
+- [Original Code.org Lesson Plan](https://studio.code.org/activities/oceans/units/1/lessons/1)
 - [License](LICENSE)
 
 Use Code.org's interactive course as the authoritative source for in-game instructions and functionality.

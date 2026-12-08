@@ -46,7 +46,7 @@ Review the following resources before presenting:
 
 - [Lesson Plan](lesson_plan.md)
 - [Presentation](presentation.pptx)
-- [Code.org Lesson Plan](https://studio.code.org/courses/oceans/units/1/lessons/1)
+- [Code.org Lesson Plan](https://studio.code.org/activities/oceans/units/1/lessons/1)
 
 The presentation supports the introduction and conclusion. Use the interactive Code.org course for the live demonstration, videos, and hands-on activities.
 
@@ -54,11 +54,11 @@ The presentation supports the introduction and conclusion. Use the interactive C
 
 - [Hour of AI](https://hourofai.org/)
 - [Code.org](https://code.org/)
-- [More HoAI Courses](../README.md)
+- [More HoAI activities](../README.md)
 
 ## Attribution and License
 
-This course is adapted from [AI for Oceans](https://studio.code.org/courses/oceans/units/1/lessons/1) by [Code.org](https://code.org/).
+This course is adapted from [AI for Oceans](https://studio.code.org/activities/oceans/units/1/lessons/1) by [Code.org](https://code.org/).
 
 Modifications include adapting the lesson plan for a 55-minute, online, synchronous session for adult learners; replacing small-group discussions with meeting-chat prompts; and developing a supporting presentation.
 

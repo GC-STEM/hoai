@@ -120,7 +120,7 @@ CI repairs.
 
 Propose shared-policy changes in _core. Keep approved legal text and branding
 under their institutional approval processes. Do not distribute Core's required
-file manifest or repository-specific workflow guards to courses unchanged.
+file manifest or repository-specific workflow guards to activities unchanged.
 
 Update dependency and action pins deliberately, run the regression tests, and
 review the Actions results after pushing. Correct real broken links at their
