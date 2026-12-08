@@ -34,8 +34,7 @@ course-specific guidance:
 
 - [Repository Overview](README.md)
 - [Course Catalog](activities/README.md)
-- [Events](events/README.md)
-- Course-specific `README.md` and `AGENTS.md` files.
+-- Course-specific `README.md` and `AGENTS.md` files.
 - Course-specific lesson plans and supporting resources.
 - Original course materials and external resources, as applicable.
 - Applicable instructions in `.github/`, when present.

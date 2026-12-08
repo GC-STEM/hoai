@@ -47,7 +47,7 @@ their respective licenses.
 
 | Activity | Description | Duration | Experience |
 | --- | --- | --- | --- |
-| [AI for Oceans](activities/ai-for-oceans/README.md) | Explore machine learning, training data, bias, and responsible AI by training AI to help clean the ocean. | 55 min | Beginner |
+| [AI for Oceans](activities/ai_for_oceans/README.md) | Explore machine learning, training data, bias, and responsible AI by training AI to help clean the ocean. | 55 min | Beginner |
 
 Explore the [Activity Catalog](activities/README.md) for additional
 information and resources.
@@ -57,7 +57,7 @@ information and resources.
 Explore current and past Hour of AI events, including session
 agendas, activities, and supporting resources.
 
-- [2026 Hour of AI]([events/2026/README.md](https://career360.snhu.edu/events/2026/12/08/hour-of-ai-activities-a-celebration-of-coding-and-computer-science-for-everyone/))
+- [2026 Hour of AI](https://career360.snhu.edu/events/2026/12/08/hour-of-ai-activities-a-celebration-of-coding-and-computer-science-for-everyone/)
 
 ## Contributing
 
