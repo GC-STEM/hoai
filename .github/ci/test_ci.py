@@ -1,4 +1,4 @@
-"""Regression tests for CI failure detection and safe documentation checks."""
+"""Regression tests for repository validation and safe documentation checks."""
 
 from __future__ import annotations
 
@@ -25,43 +25,65 @@ LYCHEE = os.environ.get("LYCHEE_TEST_EXECUTABLE") or shutil.which("lychee")
 
 
 class RepositoryTests(unittest.TestCase):
+    """Test repository configuration and validation safeguards."""
+
     def setUp(self) -> None:
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
+
         subprocess.run(
             ["git", "init", "-q", str(self.root)],
             check=True,
             capture_output=True,
         )
-        self.write(".gitattributes", "*.py text eol=crlf\n*.json text eol=lf\n")
+
+        self.write(
+            ".gitattributes",
+            "*.py text eol=crlf\n*.json text eol=lf\n",
+        )
+
         self.write(
             ".editorconfig",
             "root = true\n[*.py]\nend_of_line = crlf\n"
             "[*.json]\nend_of_line = lf\n",
         )
+
         self.write(
-            ".vscode/settings.json", '{"[python]": {"files.eol": "\\r\\n"}}'
+            ".vscode/settings.json",
+            '{"[python]": {"files.eol": "\\r\\n"}}',
         )
+
         self.policy: RepositoryPolicy = {
             "required_files": [".gitattributes", ".editorconfig"],
             "ide_samples": {"python": "example.py"},
         }
+
         self.stage()
 
     def write(self, name: str, source: str) -> Path:
+        """Write a synthetic test resource."""
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8")
         return path
 
     def stage(self) -> None:
+        """Stage test resources in the disposable repository."""
         subprocess.run(
-            ["git", "add", "."], cwd=self.root, check=True, capture_output=True
+            ["git", "add", "."],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
         )
 
+    # General repository validation.
+
     def test_valid_baseline(self) -> None:
-        self.assertEqual(validate(self.root, self.policy), ([], []))
+        self.assertEqual(
+            validate(self.root, self.policy),
+            ([], []),
+        )
 
     def test_rejects_tracked_faculty_content(self) -> None:
         paths = [
@@ -78,7 +100,8 @@ class RepositoryTests(unittest.TestCase):
         errors, _ = validate(self.root, self.policy)
 
         faculty_errors = [
-            error for error in errors
+            error
+            for error in errors
             if "Faculty-only directory is tracked:" in error
         ]
 
@@ -86,56 +109,117 @@ class RepositoryTests(unittest.TestCase):
 
     def test_missing_required_file(self) -> None:
         self.policy["required_files"].append("LICENSE")
+
         errors, _ = validate(self.root, self.policy)
-        self.assertTrue(any("LICENSE" in error for error in errors))
+
+        self.assertTrue(
+            any("LICENSE" in error for error in errors)
+        )
+
+    def test_empty_required_file(self) -> None:
+        self.write("LICENSE", "")
+        self.policy["required_files"].append("LICENSE")
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "Required file is missing or empty: LICENSE" in error
+                for error in errors
+            )
+        )
+
+    # Line-ending policy validation.
 
     def test_editor_policy_drift(self) -> None:
-        self.write(".editorconfig", "root = true\n[*]\nend_of_line = lf\n")
+        self.write(
+            ".editorconfig",
+            "root = true\n[*]\nend_of_line = lf\n",
+        )
+
         errors, _ = validate(self.root, self.policy)
-        self.assertTrue(any("EoL policy mismatch" in error for error in errors))
+
+        self.assertTrue(
+            any("EoL policy mismatch" in error for error in errors)
+        )
 
     def test_ide_policy_conflict(self) -> None:
         errors, _ = check_eol(
-            self.root, self.policy, {"[python]": {"files.eol": "\n"}}
+            self.root,
+            self.policy,
+            {"[python]": {"files.eol": "\n"}},
         )
+
         self.assertTrue(
             any("VS Code EoL conflicts" in error for error in errors)
         )
 
     def test_ide_defaults_warn(self) -> None:
-        errors, warnings = check_eol(self.root, self.policy, {})
+        errors, warnings = check_eol(
+            self.root,
+            self.policy,
+            {},
+        )
+
         self.assertFalse(errors)
-        self.assertTrue(any("safeguard" in warning for warning in warnings))
+
+        self.assertTrue(
+            any("safeguard" in warning for warning in warnings)
+        )
 
     def test_compound_override_conflict(self) -> None:
         errors, _ = check_eol(
-            self.root, self.policy, {"[python][markdown]": {"files.eol": "\n"}}
+            self.root,
+            self.policy,
+            {"[python][markdown]": {"files.eol": "\n"}},
         )
+
         self.assertTrue(errors)
 
     def test_exact_git_exception_overrides_extension(self) -> None:
         self.write(
             ".gitattributes",
-            "*.py text eol=crlf\n*.json text eol=lf\nspecial.py text eol=lf\n",
+            "*.py text eol=crlf\n"
+            "*.json text eol=lf\n"
+            "special.py text eol=lf\n",
         )
+
         self.write(
             ".editorconfig",
             "root = true\n[*.py]\nend_of_line = crlf\n"
-            "[*.json]\nend_of_line = lf\n[special.py]\nend_of_line = lf\n",
+            "[*.json]\nend_of_line = lf\n"
+            "[special.py]\nend_of_line = lf\n",
         )
+
         self.stage()
-        self.assertEqual(validate(self.root, self.policy), ([], []))
+
+        self.assertEqual(
+            validate(self.root, self.policy),
+            ([], []),
+        )
+
+    # General configuration validation.
 
     def test_jsonc_comments_and_trailing_comma(self) -> None:
         self.write(
             ".vscode/settings.json",
             '// comment\n{"[python]": {"files.eol": "\\r\\n"},}\n',
         )
-        self.assertEqual(validate(self.root, self.policy), ([], []))
+
+        self.assertEqual(
+            validate(self.root, self.policy),
+            ([], []),
+        )
 
     def test_invalid_json_is_error(self) -> None:
-        self.write(".vscode/settings.json", '{"unterminated": ')
+        self.write(
+            ".vscode/settings.json",
+            '{"unterminated": ',
+        )
+
         errors, _ = validate(self.root, self.policy)
+
         self.assertTrue(
             any("invalid configuration" in error for error in errors)
         )
@@ -143,7 +227,9 @@ class RepositoryTests(unittest.TestCase):
     def test_empty_workflow_is_error(self) -> None:
         self.write(".github/workflows/empty.yml", "")
         self.stage()
+
         errors, _ = validate(self.root, self.policy)
+
         self.assertTrue(
             any("Empty/invalid workflow" in error for error in errors)
         )
@@ -154,9 +240,14 @@ class RepositoryTests(unittest.TestCase):
             "name: Unsafe\non: push\npermissions: write-all\n"
             "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps: []\n",
         )
+
         self.stage()
+
         errors, _ = validate(self.root, self.policy)
-        self.assertTrue(any("contents: read" in error for error in errors))
+
+        self.assertTrue(
+            any("contents: read" in error for error in errors)
+        )
 
     def test_action_requires_sha(self) -> None:
         self.write(
@@ -165,70 +256,563 @@ class RepositoryTests(unittest.TestCase):
             "jobs:\n  test:\n    runs-on: ubuntu-latest\n"
             "    steps:\n      - uses: actions/checkout@v7\n",
         )
+
         self.stage()
+
         errors, _ = validate(self.root, self.policy)
-        self.assertTrue(any("full SHA" in error for error in errors))
+
+        self.assertTrue(
+            any("full SHA" in error for error in errors)
+        )
 
     def test_empty_issue_config_warns(self) -> None:
-        self.write(".github/ISSUE_TEMPLATE/config.yml", "")
+        self.write(
+            ".github/ISSUE_TEMPLATE/config.yml",
+            "",
+        )
+
         self.stage()
+
         errors, warnings = validate(self.root, self.policy)
+
         self.assertFalse(errors)
-        self.assertTrue(any("Empty configuration" in item for item in warnings))
+
+        self.assertTrue(
+            any(
+                "Empty configuration" in warning
+                for warning in warnings
+            )
+        )
+
+    # AI skill validation.
+
+    def test_valid_ai_skill(self) -> None:
+        self.write(
+            ".github/skills/example-skill/SKILL.md",
+            "---\n"
+            "name: example-skill\n"
+            "description: Example learning skill.\n"
+            "---\n\n"
+            "# Example Skill\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
+
+    def test_skill_name_must_match_directory(self) -> None:
+        self.write(
+            ".github/skills/example-skill/SKILL.md",
+            "---\n"
+            "name: incorrect-name\n"
+            "description: Example learning skill.\n"
+            "---\n\n"
+            "# Example Skill\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "skill name must match" in error
+                for error in errors
+            )
+        )
+
+    def test_skill_requires_description(self) -> None:
+        self.write(
+            ".github/skills/example-skill/SKILL.md",
+            "---\n"
+            "name: example-skill\n"
+            "---\n\n"
+            "# Example Skill\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "missing or invalid description" in error
+                for error in errors
+            )
+        )
+
+    def test_invalid_skill_directory_name(self) -> None:
+        self.write(
+            ".github/skills/Example_Skill/SKILL.md",
+            "---\n"
+            "name: Example_Skill\n"
+            "description: Example learning skill.\n"
+            "---\n\n"
+            "# Example Skill\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "invalid skill directory name" in error
+                for error in errors
+            )
+        )
+
+    def test_invalid_skill_directory_structure(self) -> None:
+        self.write(
+            ".github/skills/nested/example-skill/SKILL.md",
+            "---\n"
+            "name: example-skill\n"
+            "description: Example learning skill.\n"
+            "---\n\n"
+            "# Example Skill\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "unexpected skill directory structure" in error
+                for error in errors
+            )
+        )
+
+    def test_skill_requires_instruction_body(self) -> None:
+        self.write(
+            ".github/skills/example-skill/SKILL.md",
+            "---\n"
+            "name: example-skill\n"
+            "description: Example learning skill.\n"
+            "---\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "instruction body is empty" in error
+                for error in errors
+            )
+        )
+
+    # Custom agent validation.
+
+    def test_agent_requires_front_matter(self) -> None:
+        self.write(
+            ".github/agents/example.agent.md",
+            "# Example Agent\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "missing YAML front matter" in error
+                for error in errors
+            )
+        )
+
+    def test_unclosed_ai_front_matter(self) -> None:
+        self.write(
+            ".github/agents/example.agent.md",
+            "---\n"
+            "name: Example Agent\n"
+            "description: Example agent.\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "unclosed YAML front matter" in error
+                for error in errors
+            )
+        )
+
+    def test_invalid_ai_front_matter(self) -> None:
+        self.write(
+            ".github/agents/example.agent.md",
+            "---\n"
+            "name: [invalid\n"
+            "---\n\n"
+            "# Example Agent\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "invalid configuration" in error
+                for error in errors
+            )
+        )
+
+    def test_ai_front_matter_requires_mapping(self) -> None:
+        self.write(
+            ".github/agents/example.agent.md",
+            "---\n"
+            "- first\n"
+            "- second\n"
+            "---\n\n"
+            "# Example Agent\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "front matter must be a YAML mapping" in error
+                for error in errors
+            )
+        )
+
+    def test_valid_learning_agent_tools(self) -> None:
+        self.write(
+            ".github/agents/hoai-learning-companion.agent.md",
+            "---\n"
+            "name: HoAI Learning Companion\n"
+            "description: Example learning companion.\n"
+            'tools: ["read", "search"]\n'
+            "---\n\n"
+            "# Learning Companion\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
+
+    def test_learning_agent_tools(self) -> None:
+        self.write(
+            ".github/agents/hoai-learning-companion.agent.md",
+            "---\n"
+            "name: HoAI Learning Companion\n"
+            "description: Example learning companion.\n"
+            'tools: ["read", "edit"]\n'
+            "---\n\n"
+            "# Learning Companion\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "expected read/search tools" in error
+                for error in errors
+            )
+        )
+
+    def test_c_suite_simulator_tools(self) -> None:
+        self.write(
+            ".github/agents/c-suite-simulator.agent.md",
+            "---\n"
+            "name: C-Suite Simulator\n"
+            "description: Example corporate role-playing agent.\n"
+            'tools: ["read", "search", "execute"]\n'
+            "---\n\n"
+            "# C-Suite Simulator\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "expected read/search tools" in error
+                for error in errors
+            )
+        )
+
+    # Path-specific AI instruction validation.
+
+    def test_shared_activity_scope(self) -> None:
+        self.write(
+            ".github/instructions/"
+            "activity-learning.instructions.md",
+            "---\n"
+            'applyTo: "activities/**"\n'
+            "---\n\n"
+            "# Activity Guidance\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
+
+    def test_invalid_activity_scope(self) -> None:
+        self.write(
+            ".github/instructions/"
+            "activity-learning.instructions.md",
+            "---\n"
+            'applyTo: "courses/**"\n'
+            "---\n\n"
+            "# Activity Guidance\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "expected applyTo" in error
+                for error in errors
+            )
+        )
+
+    def test_valid_specific_activity_scope(self) -> None:
+        self.write(
+            "activities/example_activity/README.md",
+            "# Example Activity\n",
+        )
+
+        self.write(
+            ".github/instructions/example.instructions.md",
+            "---\n"
+            'applyTo: "activities/example_activity/**"\n'
+            "---\n\n"
+            "# Activity Guidance\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
+
+    def test_nonexistent_activity_scope(self) -> None:
+        self.write(
+            ".github/instructions/example.instructions.md",
+            "---\n"
+            'applyTo: "activities/nonexistent/**"\n'
+            "---\n\n"
+            "# Activity Guidance\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "does not match an existing directory" in error
+                for error in errors
+            )
+        )
+
+    def test_missing_activity_scope(self) -> None:
+        self.write(
+            ".github/instructions/example.instructions.md",
+            "---\n"
+            "description: Example activity guidance.\n"
+            "---\n\n"
+            "# Activity Guidance\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "missing or invalid applyTo" in error
+                for error in errors
+            )
+        )
+
+    # Active instructions and authoring templates.
+
+    def test_active_ai_placeholder_is_error(self) -> None:
+        self.write(
+            "AGENTS.md",
+            "# AI Guidance\n\n{{AI TODO: activity context}}\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "unresolved AI authoring placeholder" in error
+                for error in errors
+            )
+        )
+
+    def test_activity_ai_placeholder_is_error(self) -> None:
+        self.write(
+            "activities/example_activity/AGENTS.md",
+            "# Activity Guidance\n\n{{AI TODO: objectives}}\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "unresolved AI authoring placeholder" in error
+                for error in errors
+            )
+        )
+
+    def test_empty_ai_guidance_is_error(self) -> None:
+        self.write("AGENTS.md", " \n")
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertTrue(
+            any(
+                "AI instruction file is empty" in error
+                for error in errors
+            )
+        )
+
+    def test_inactive_template_placeholder_is_allowed(self) -> None:
+        self.write(
+            ".github/ai-templates/activity/AGENTS.md.template",
+            "# {{AI TODO: Activity Title}}\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
+
+    def test_ordinary_markdown_is_unaffected(self) -> None:
+        self.write(
+            "README.md",
+            "# Example Repository\n\n"
+            "Ordinary documentation does not require front matter.\n",
+        )
+
+        self.stage()
+
+        errors, _ = validate(self.root, self.policy)
+
+        self.assertFalse(errors)
 
 
-@unittest.skipUnless(shutil.which("bash"), "Bash is required.")
+@unittest.skipUnless(
+    shutil.which("bash"),
+    "Bash is required.",
+)
 class CommandTests(unittest.TestCase):
+    """Test safe validation of documented shell commands."""
+
     def test_invalid_shell_syntax(self) -> None:
         self.assertIsNotNone(
-            syntax_check("bash", 'if true; then\necho "missing fi"\n')
+            syntax_check(
+                "bash",
+                'if true; then\necho "missing fi"\n',
+            )
         )
 
     def test_documentation_is_not_executed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             marker = Path(directory) / "must-not-exist"
-            self.assertIsNone(syntax_check("bash", f'touch "{marker}"\n'))
+
+            self.assertIsNone(
+                syntax_check(
+                    "bash",
+                    f'touch "{marker}"\n',
+                )
+            )
+
             self.assertFalse(marker.exists())
 
     def test_tilde_fence_and_transcript_labels(self) -> None:
-        result = blocks("~~~bash\necho ok\n~~~\n\n```console\n$ echo ok\n```\n")
-        self.assertEqual([item[1] for item in result], ["bash", "console"])
+        result = blocks(
+            "~~~bash\necho ok\n~~~\n\n"
+            "```console\n$ echo ok\n```\n"
+        )
+
+        self.assertEqual(
+            [item[1] for item in result],
+            ["bash", "console"],
+        )
 
     def test_unclosed_fence_fails(self) -> None:
         with self.assertRaises(ValueError):
             blocks("```bash\necho ok\n")
 
 
-@unittest.skipUnless(LYCHEE, "Install Lychee to run link integration tests.")
+@unittest.skipUnless(
+    LYCHEE,
+    "Install Lychee to run link integration tests.",
+)
 class LinkTests(unittest.TestCase):
+    """Test internal and external link validation."""
+
     def setUp(self) -> None:
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
+
         subprocess.run(
             ["git", "init", "-q", str(self.root)],
             check=True,
             capture_output=True,
         )
+
         (self.root / ".github/ci").mkdir(parents=True)
+
         (self.root / ".github/ci/lychee.toml").write_text(
             'hidden = true\ninclude_fragments = "anchor-only"\n'
             "no_progress = true\nmax_retries = 0\ntimeout = 2\n",
             encoding="utf-8",
         )
+
         self.readme = self.root / "README.md"
-        self.readme.write_text("# Home\n", encoding="utf-8")
+
+        self.readme.write_text(
+            "# Home\n",
+            encoding="utf-8",
+        )
+
         (self.root / ".github/target.md").write_text(
-            "# Existing Heading\n", encoding="utf-8"
+            "# Existing Heading\n",
+            encoding="utf-8",
         )
 
     def run_links(
         self,
         mode: Literal["internal", "external"] = "internal",
     ) -> tuple[int, str]:
+        """Run the link validator against the test repository."""
         subprocess.run(
-            ["git", "add", "."], cwd=self.root, check=True, capture_output=True
+            ["git", "add", "."],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
         )
+
         result = subprocess.run(
             [
                 sys_executable(),
@@ -246,39 +830,54 @@ class LinkTests(unittest.TestCase):
             text=True,
             check=False,
         )
+
         return result.returncode, result.stdout + result.stderr
 
     def test_hidden_file_encoded_path_and_heading(self) -> None:
         (self.root / ".github/with space.md").write_text(
-            "# Target\n", encoding="utf-8"
+            "# Target\n",
+            encoding="utf-8",
         )
+
         self.readme.write_text(
             "[heading](.github/target.md#existing-heading)\n"
             "[space](.github/with%20space.md#target)\n",
             encoding="utf-8",
         )
+
         code, output = self.run_links()
+
         self.assertEqual(code, 0, output)
 
     def test_missing_file_and_heading_fail(self) -> None:
         self.readme.write_text(
-            "[missing](missing.md)\n[heading](.github/target.md#missing)\n",
+            "[missing](missing.md)\n"
+            "[heading](.github/target.md#missing)\n",
             encoding="utf-8",
         )
+
         code, output = self.run_links()
+
         self.assertNotEqual(code, 0, output)
 
     def test_yaml_markdown_link_is_checked_and_cleaned(self) -> None:
         templates = self.root / ".github/ISSUE_TEMPLATE"
         templates.mkdir()
+
         (templates / "config.yml").write_text(
-            "contact_links:\n  - url: https://example.com\n"
+            "contact_links:\n"
+            "  - url: https://example.com\n"
             '    about: "See [missing](missing.md)"\n',
             encoding="utf-8",
         )
+
         code, output = self.run_links()
+
         self.assertNotEqual(code, 0, output)
-        self.assertFalse(list(templates.glob(".ci-links-*")))
+
+        self.assertFalse(
+            list(templates.glob(".ci-links-*"))
+        )
 
     def test_external_http_good_and_missing_are_distinguished(self) -> None:
         class Handler(http.server.SimpleHTTPRequestHandler):
@@ -286,22 +885,46 @@ class LinkTests(unittest.TestCase):
                 """Suppress HTTP request logging during tests."""
                 pass
 
-        handler = functools.partial(Handler, directory=str(self.root))
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        handler = functools.partial(
+            Handler,
+            directory=str(self.root),
+        )
+
+        server = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0),
+            handler,
+        )
+
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
+
+        thread = threading.Thread(
+            target=server.serve_forever,
+            daemon=True,
+        )
+
         thread.start()
+
         url = f"http://127.0.0.1:{server.server_port}"
-        # Keep missing local file in both runs: external job must ignore it.
+
+        # External validation must ignore missing local files.
         self.readme.write_text(
-            f"[good]({url}/.github/target.md)\n[local](missing.md)\n",
+            f"[good]({url}/.github/target.md)\n"
+            "[local](missing.md)\n",
             encoding="utf-8",
         )
+
         code, output = self.run_links("external")
+
         self.assertEqual(code, 0, output)
-        self.readme.write_text(f"[404]({url}/missing)\n", encoding="utf-8")
+
+        self.readme.write_text(
+            f"[404]({url}/missing)\n",
+            encoding="utf-8",
+        )
+
         code, output = self.run_links("external")
+
         self.assertNotEqual(code, 0, output)
 
 

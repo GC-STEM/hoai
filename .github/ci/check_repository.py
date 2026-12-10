@@ -1,4 +1,4 @@
-"""Validate shared configuration using a repository requirements manifest."""
+"""Validate shared configuration and Hour of AI resources."""
 
 from __future__ import annotations
 
@@ -75,7 +75,10 @@ def load_policy(value: object) -> RepositoryPolicy:
 def tracked_files(root: Path) -> list[Path]:
     """Include hidden files without scanning virtual environments or .git."""
     result = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True
+        ["git", "ls-files", "-z"],
+        cwd=root,
+        check=True,
+        capture_output=True,
     )
     return [
         root / name
@@ -85,7 +88,7 @@ def tracked_files(root: Path) -> list[Path]:
 
 
 def git_eol(root: Path, names: list[str]) -> dict[str, str]:
-    """Ask Git to resolve attributes, including ordered filename exceptions."""
+    """Ask Git to resolve attributes, including filename exceptions."""
     result = subprocess.run(
         ["git", "check-attr", "-z", "--stdin", "eol"],
         input="\0".join(names).encode(),
@@ -98,25 +101,28 @@ def git_eol(root: Path, names: list[str]) -> dict[str, str]:
 
 
 def eol_samples(root: Path) -> list[str]:
-    """Cover each explicit EoL rule and the current tracked text files."""
+    """Cover explicit EOL rules and current tracked files."""
     names: set[str] = set()
 
     for line in (root / ".gitattributes").read_text().splitlines():
         parts = line.split()
         if not parts or parts[0].startswith("#"):
             continue
+
         if any(part.startswith("eol=") for part in parts[1:]):
             pattern = parts[0]
+
             if re.search(r"[?\[\]]", pattern):
                 raise ValueError(
                     f"Add representative samples for complex pattern: {pattern}"
                 )
-            # Current baseline uses extension patterns and exact filenames.
+
             names.add(pattern.replace("*", "example"))
             names.add("nested/" + pattern.replace("*", "example"))
 
     names.update(
-        path.relative_to(root).as_posix() for path in tracked_files(root)
+        path.relative_to(root).as_posix()
+        for path in tracked_files(root)
     )
     return sorted(names)
 
@@ -186,6 +192,7 @@ def check_eol(
             if expected is not None
             else None
         )
+
         if desired is None:
             continue
 
@@ -239,11 +246,13 @@ def check_workflow(name: str, data: object) -> list[str]:
 
     for job_name, job_value in jobs.items():
         job = string_mapping(job_value)
+
         if job is None:
             errors.append(f"{name}: invalid job: {job_name}.")
             continue
 
         steps_value = job.get("steps", [])
+
         if not isinstance(steps_value, list):
             errors.append(f"{name}: invalid steps in {job_name}.")
             continue
@@ -252,11 +261,13 @@ def check_workflow(name: str, data: object) -> list[str]:
 
         for step_value in steps:
             step = string_mapping(step_value)
+
             if step is None:
                 errors.append(f"{name}: invalid step in {job_name}.")
                 continue
 
             uses = step.get("uses", "")
+
             if not isinstance(uses, str):
                 errors.append(f"{name}: invalid action in {job_name}.")
             elif uses and not uses.startswith("./"):
@@ -266,6 +277,7 @@ def check_workflow(name: str, data: object) -> list[str]:
                     )
 
             options = string_mapping(step.get("with"))
+
             if options is not None:
                 if options.get("persist-credentials") == "true":
                     errors.append(
@@ -273,6 +285,7 @@ def check_workflow(name: str, data: object) -> list[str]:
                     )
 
     return errors
+
 
 def check_ai_markdown(
     root: Path,
@@ -287,14 +300,17 @@ def check_ai_markdown(
         name.startswith(".github/agents/")
         and name.endswith(".agent.md")
     )
+
     is_skill = (
         name.startswith(".github/skills/")
         and relative.name == "SKILL.md"
     )
+
     is_instruction = (
         name.startswith(".github/instructions/")
         and name.endswith(".instructions.md")
     )
+
     is_guidance = (
         relative.name == "AGENTS.md"
         or name == ".github/copilot-instructions.md"
@@ -305,11 +321,17 @@ def check_ai_markdown(
     ):
         return errors
 
+    # Authoring placeholders are not permitted in active instructions.
     if re.search(r"\{\{AI TODO:", source):
         errors.append(
             f"{name}: unresolved AI authoring placeholder."
         )
 
+    if not source.strip().lstrip("\ufeff").strip():
+        errors.append(f"{name}: AI instruction file is empty.")
+        return errors
+
+    # General AGENTS.md and Copilot guidance do not require front matter.
     if not any((is_agent, is_skill, is_instruction)):
         return errors
 
@@ -338,6 +360,7 @@ def check_ai_markdown(
     if not "\n".join(lines[end + 1:]).strip():
         errors.append(f"{name}: instruction body is empty.")
 
+    # Agents and skills require meaningful names and descriptions.
     if is_agent or is_skill:
         for field in ("name", "description"):
             value = metadata.get(field)
@@ -347,6 +370,7 @@ def check_ai_markdown(
                     f"{name}: missing or invalid {field}."
                 )
 
+    # Validate the repository's skill naming conventions.
     if is_skill:
         expected_name = relative.parent.name
         skill_name = metadata.get("name")
@@ -370,6 +394,7 @@ def check_ai_markdown(
                 f"{name}: unexpected skill directory structure."
             )
 
+    # Validate the declared tools for the two learning agents.
     if is_agent and relative.name in {
         "hoai-learning-companion.agent.md",
         "c-suite-simulator.agent.md",
@@ -384,6 +409,7 @@ def check_ai_markdown(
                 f"{name}: expected read/search tools."
             )
 
+    # Validate the repository's activity instruction scopes.
     if is_instruction:
         scope = metadata.get("applyTo")
 
@@ -392,6 +418,7 @@ def check_ai_markdown(
                 errors.append(
                     f"{name}: expected applyTo 'activities/**'."
                 )
+
         elif isinstance(scope, str):
             match = re.fullmatch(
                 r"activities/([a-z0-9][a-z0-9_-]*)/\*\*",
@@ -402,6 +429,7 @@ def check_ai_markdown(
                 errors.append(
                     f"{name}: invalid HoAI activity scope."
                 )
+
             elif not (
                 root / "activities" / match.group(1)
             ).is_dir():
@@ -409,6 +437,7 @@ def check_ai_markdown(
                     f"{name}: activity scope does not "
                     "match an existing directory."
                 )
+
         else:
             errors.append(
                 f"{name}: missing or invalid applyTo."
@@ -421,15 +450,16 @@ def validate(
     root: Path,
     policy: RepositoryPolicy,
 ) -> tuple[list[str], list[str]]:
-    """Parse repository configuration and validate reusable Core safeguards."""
+    """Validate repository configuration and HoAI AI-facing resources."""
     errors: list[str] = []
     warnings: list[str] = []
 
     paths = tracked_files(root)
 
-    # Faculty-only content must never be tracked in a student repository.
+    # Preserve the existing safeguard against publishing faculty-only files.
     for path in paths:
         relative = path.relative_to(root)
+
         if any(
             part.casefold() == ".faculty"
             for part in relative.parts[:-1]
@@ -438,10 +468,14 @@ def validate(
                 f"Faculty-only directory is tracked: {relative.as_posix()}"
             )
 
+    # Validate required-file existence and content.
     for name in policy["required_files"]:
         path = root / name
+
         if not path.is_file() or not path.stat().st_size:
-            errors.append(f"Required file is missing or empty: {name}")
+            errors.append(
+                f"Required file is missing or empty: {name}"
+            )
 
     settings: dict[str, object] = {}
 
@@ -454,32 +488,47 @@ def validate(
         try:
             source = path.read_text(encoding="utf-8")
 
+            # JSON and JSONC configuration.
             if path.suffix in {".json", ".jsonc", ".code-workspace"}:
+
                 # VS Code accepts comments and trailing commas.
                 if name.startswith(".vscode/") or path.suffix != ".json":
                     data: object = json5.loads(
-                        source, allow_duplicate_keys=False
+                        source,
+                        allow_duplicate_keys=False,
                     )
                 else:
                     data = json.loads(source)
 
                 if name == ".vscode/settings.json":
                     parsed_settings = string_mapping(data)
+
                     if parsed_settings is None:
                         raise ValueError(
                             "VS Code settings must be a JSON object."
                         )
+
                     settings = parsed_settings
 
+            # Active AI-facing Markdown instructions.
+            elif path.suffix == ".md":
+                errors.extend(
+                    check_ai_markdown(root, name, source)
+                )
+
+            # TOML configuration.
             elif path.suffix == ".toml":
                 tomllib.loads(source)
 
+            # YAML configuration and GitHub Actions workflows.
             elif path.suffix in {".yml", ".yaml"}:
-                # BaseLoader keeps Actions' 'on' from becoming YAML 1.1 True.
+
+                # BaseLoader prevents Actions' 'on' from becoming True.
                 data = yaml.load(source, Loader=yaml.BaseLoader)
 
                 if name.startswith(".github/workflows/"):
                     errors.extend(check_workflow(name, data))
+
                 elif data is None:
                     warnings.append(
                         f"Empty configuration awaits review: {name}"
@@ -488,13 +537,22 @@ def validate(
         except UnicodeDecodeError:
             # Binary assets are not text configuration.
             continue
+
         except (ValueError, yaml.YAMLError) as error:
-            errors.append(f"{name}: invalid configuration: {error}")
+            errors.append(
+                f"{name}: invalid configuration: {error}"
+            )
 
     try:
-        eol_errors, eol_warnings = check_eol(root, policy, settings)
+        eol_errors, eol_warnings = check_eol(
+            root,
+            policy,
+            settings,
+        )
+
         errors.extend(eol_errors)
         warnings.extend(eol_warnings)
+
     except (OSError, ValueError, editorconfig.EditorConfigError) as error:
         errors.append(f"Cannot validate EoL policy: {error}")
 
@@ -502,11 +560,21 @@ def validate(
 
 
 def main() -> int:
+    """Run repository validation and return an appropriate exit code."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=ROOT)
+
     parser.add_argument(
-        "--policy", type=Path, default=ROOT / ".github/ci/core-policy.json"
+        "--root",
+        type=Path,
+        default=ROOT,
     )
+
+    parser.add_argument(
+        "--policy",
+        type=Path,
+        default=ROOT / ".github/ci/core-policy.json",
+    )
+
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -514,6 +582,7 @@ def main() -> int:
     )
 
     args = parser.parse_args()
+
     root = cast(Path, args.root)
     policy_path = cast(Path, args.policy)
     strict = cast(bool, args.strict)
@@ -523,8 +592,12 @@ def main() -> int:
             policy_path.read_text(encoding="utf-8")
         )
         policy = load_policy(policy_data)
+
     except (OSError, ValueError) as error:
-        print(f"ERROR: Invalid repository policy: {error}", file=sys.stderr)
+        print(
+            f"ERROR: Invalid repository policy: {error}",
+            file=sys.stderr,
+        )
         return 1
 
     errors, warnings = validate(root.resolve(), policy)
