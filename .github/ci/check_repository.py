@@ -274,6 +274,148 @@ def check_workflow(name: str, data: object) -> list[str]:
 
     return errors
 
+def check_ai_markdown(
+    root: Path,
+    name: str,
+    source: str,
+) -> list[str]:
+    """Validate active HoAI AI-facing Markdown resources."""
+    errors: list[str] = []
+    relative = Path(name)
+
+    is_agent = (
+        name.startswith(".github/agents/")
+        and name.endswith(".agent.md")
+    )
+    is_skill = (
+        name.startswith(".github/skills/")
+        and relative.name == "SKILL.md"
+    )
+    is_instruction = (
+        name.startswith(".github/instructions/")
+        and name.endswith(".instructions.md")
+    )
+    is_guidance = (
+        relative.name == "AGENTS.md"
+        or name == ".github/copilot-instructions.md"
+    )
+
+    if not any(
+        (is_agent, is_skill, is_instruction, is_guidance)
+    ):
+        return errors
+
+    if re.search(r"\{\{AI TODO:", source):
+        errors.append(
+            f"{name}: unresolved AI authoring placeholder."
+        )
+
+    if not any((is_agent, is_skill, is_instruction)):
+        return errors
+
+    lines = source.lstrip("\ufeff").splitlines()
+
+    if not lines or lines[0] != "---":
+        errors.append(f"{name}: missing YAML front matter.")
+        return errors
+
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        errors.append(f"{name}: unclosed YAML front matter.")
+        return errors
+
+    metadata = string_mapping(
+        yaml.safe_load("\n".join(lines[1:end]))
+    )
+
+    if metadata is None:
+        errors.append(
+            f"{name}: front matter must be a YAML mapping."
+        )
+        return errors
+
+    if not "\n".join(lines[end + 1:]).strip():
+        errors.append(f"{name}: instruction body is empty.")
+
+    if is_agent or is_skill:
+        for field in ("name", "description"):
+            value = metadata.get(field)
+
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    f"{name}: missing or invalid {field}."
+                )
+
+    if is_skill:
+        expected_name = relative.parent.name
+        skill_name = metadata.get("name")
+
+        if skill_name != expected_name:
+            errors.append(
+                f"{name}: skill name must match "
+                f"directory '{expected_name}'."
+            )
+
+        if not re.fullmatch(
+            r"[a-z0-9]+(?:-[a-z0-9]+)*",
+            expected_name,
+        ):
+            errors.append(
+                f"{name}: invalid skill directory name."
+            )
+
+        if len(relative.parts) != 4:
+            errors.append(
+                f"{name}: unexpected skill directory structure."
+            )
+
+    if is_agent and relative.name in {
+        "hoai-learning-companion.agent.md",
+        "c-suite-simulator.agent.md",
+    }:
+        tools = metadata.get("tools")
+
+        if tools not in (
+            ["read", "search"],
+            ["search", "read"],
+        ):
+            errors.append(
+                f"{name}: expected read/search tools."
+            )
+
+    if is_instruction:
+        scope = metadata.get("applyTo")
+
+        if relative.name == "activity-learning.instructions.md":
+            if scope != "activities/**":
+                errors.append(
+                    f"{name}: expected applyTo 'activities/**'."
+                )
+        elif isinstance(scope, str):
+            match = re.fullmatch(
+                r"activities/([a-z0-9][a-z0-9_-]*)/\*\*",
+                scope,
+            )
+
+            if match is None:
+                errors.append(
+                    f"{name}: invalid HoAI activity scope."
+                )
+            elif not (
+                root / "activities" / match.group(1)
+            ).is_dir():
+                errors.append(
+                    f"{name}: activity scope does not "
+                    "match an existing directory."
+                )
+        else:
+            errors.append(
+                f"{name}: missing or invalid applyTo."
+            )
+
+    return errors
+
 
 def validate(
     root: Path,
