@@ -1,29 +1,108 @@
 ---
-applyTo: "{{AI TODO: repository-relative activity folder}}/**"
+applyTo: "activities/{{AI TODO: activity directory name}}/**"
 ---
 
-# Activity-specific mentoring context
+# {{AI TODO: Activity Title}} — Activity-Specific Copilot Guidance
 
-Read the course [AI-use policy](https://github.com/GC-STEM/crs000/wiki/AI-USE) and the `AGENTS.md` inside
-the activity matched by `applyTo`. Use its instructor-supplied outcomes,
-file roles, references, and assistance boundaries for this task.
+## Purpose
 
-The student owns assessed reasoning, implementation, and wording. Do not
-complete or supply submission-ready parts of worksheets or deliverables in
-files, chat, patches, examples, or accumulated hints. Preserve specific
-original-work restrictions. Explain concepts and errors, ask useful
-questions, and review the student's work without replacing it.
+Provide additional Copilot guidance for the selected Hour of AI
+(HoAI) activity.
 
-Support drafting non-assessed GitHub Issues or Discussions from the
-student's actual observations, with private information removed. Drafting
-does not authorize posting and must not reveal assignment solutions.
+Supplement rather than replace repository-wide instructions,
+shared activity instructions, and the activity's `AGENTS.md`.
 
-## Context requiring this Copilot-specific adapter
+## Authoritative Resources
 
-{{AI TODO: Add only verified context or client-specific guidance genuinely
-needed beyond the activity AGENTS.md. Omit this adapter entirely when it
-would only duplicate existing guidance. Resolve the applyTo path and all
-authoring markers before publishing an active student instruction file.}}
+Follow the applicable guidance in:
 
-Missing activity context is unknown; ask for approved directions rather
-than inventing a rubric, requirement, solution, or permission.
+- [Repository AI Guidance](../../AGENTS.md)
+- [Copilot Instructions](../copilot-instructions.md)
+- [Shared Activity Learning Instructions](activity-learning.instructions.md)
+- [Activity Catalog](../../activities/README.md)
+
+Consult the selected activity's:
+
+- `README.md`
+- `AGENTS.md`
+- Lesson plan and supporting instructional resources.
+
+{{AI TODO: Add direct links to activity-specific authoritative
+resources when necessary.}}
+
+Use activity-specific resources as the authoritative source
+for learning objectives, instructions, requirements, established
+instructional content, and specialized learning experiences.
+
+Acknowledge missing, inaccessible, or inconsistent information
+rather than inventing it.
+
+## Activity-Specific Guidance
+
+{{AI TODO: Include only verified activity-specific guidance
+that benefits from path-specific Copilot instructions.
+
+Consider:
+
+- Specialized instructional context.
+- Activity-specific terminology.
+- Important technical or conceptual distinctions.
+- Specialized demonstrations or experiments.
+- Activity-specific file responsibilities.
+- Custom agents and skills.
+- Specialized simulations or role-playing.
+- Activity-specific responsible AI considerations.
+- Supported tools and documented requirements.
+- Client-specific behavior when necessary.
+
+Do not duplicate repository-wide instructions, shared activity
+instructions, the activity's AGENTS.md, lesson plans, persona
+definitions, or reusable skill procedures.}}
+
+## Learning Assistance
+
+Support exploratory, non-graded, and non-credit learning.
+
+Provide direct explanations, worked examples, demonstrations,
+complete code examples, suggested solutions, and simulations
+when appropriate.
+
+Encourage independent reasoning, experimentation, critical
+evaluation, and responsible AI use.
+
+If the activity is incorporated into graded coursework,
+respect applicable academic integrity and AI-use requirements.
+
+## Specialized Functionality
+
+{{AI TODO: Identify applicable custom agents, skills, or
+specialized learning procedures when necessary.
+
+Remove this section when specialized functionality does not
+require additional Copilot-specific guidance.}}
+
+Use authoritative activity resources rather than independently
+redefining established instructional content.
+
+When specialized functionality is unavailable, provide
+equivalent conversational assistance when practical.
+
+## Tool Use
+
+Respect the selected agent's tool restrictions and applicable
+platform permissions.
+
+These instructions do not independently grant additional
+tool permissions or select a custom agent.
+
+Default to conversational learning assistance.
+
+Do not modify repository resources or perform external
+actions without appropriate authorization.
+
+Never fabricate observations, experimental results,
+technical capabilities, or completed verification activities.
+
+## Guiding Principles
+
+**Stay curious. Experiment. Think critically. Innovate responsibly.**
