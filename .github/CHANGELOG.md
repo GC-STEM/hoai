@@ -266,6 +266,13 @@ Changes introduced December 8–10, 2026.
   and configuration consistency.
   **Action required:** None.
 
+- **Repository validation:** Added the missing Facilitate Activity skill
+  and populated the AI for Oceans lesson plan to address required-file
+  validation failures and broken internal references.
+  **Impact:** Restores essential instructional and AI-facing resources
+  and addresses identified CI validation errors.
+  **Action required:** None.
+
 <!--
 When publishing the first versioned release, move the applicable
 Unreleased entries into a release section.
