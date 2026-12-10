@@ -1,0 +1,171 @@
+TECH ETHICS: JUST BECAUSE WE CAN, SHOULD WE?
+
+1. Ocean Cleanup — Training Data and Bias
+
+What concerns you most about using AI to clean our oceans?
+
+A. Incomplete or unrepresentative training data
+B. Accidentally removing marine life or damaging habitats
+C. Relying too heavily on AI without human oversight
+D. Unanticipated long-term environmental consequences
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+2. Smart Recycling — Societal Impacts
+
+What should our company prioritize when developing an AI-powered recycling system?
+
+A. Improving recycling rates and environmental outcomes
+B. Improving employee safety and working conditions
+C. Reducing operating costs and increasing profitability
+D. Minimizing job displacement and supporting affected employees
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+3. Manufacturing Quality Control — Accuracy and Risk
+
+Which classification error should concern our company most?
+
+A. Classifying an acceptable product as defective
+B. Classifying a defective product as acceptable
+C. Both errors are equally concerning
+D. It depends on the product and the consequences of the error
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+4. Manufacturing Quality Control — Human Oversight
+
+What level of human oversight should our AI-powered quality control system require?
+
+A. No human oversight if the AI meets accuracy requirements
+B. Periodic human review of AI decisions
+C. Human review of uncertain or high-risk classifications
+D. Human review of every classification decision
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+5. Premium Parking — Fairness
+
+Is it ethically appropriate to reserve the most visible parking spaces for clean, newer, luxury vehicles?
+
+A. Yes, businesses should be able to manage their public image
+B. Yes, provided the criteria are transparent and consistently applied
+C. Only if convenient and accessible alternative parking is available
+D. No, customers should not be treated differently based on their vehicles
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+6. Premium Parking — Business Decision
+
+As a member of our Advisory Board, what would you recommend?
+
+A. Accept the contract as proposed
+B. Accept the contract with conditions or safeguards
+C. Propose an alternative product
+D. Decline the contract
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+7. AI Maître d’ — Human Judgment
+
+Would requiring a human employee to review the AI's customer screening decisions make the proposed system ethically acceptable?
+
+A. Yes, human review provides sufficient oversight
+B. Possibly, depending on the classification criteria and safeguards
+C. No, human review does not resolve the underlying ethical concerns
+D. I need more information before making a recommendation
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+8. AI Maître d’ — Business Decision
+
+A potentially profitable customer wants our company to develop an AI system that determines which people fit its preferred clientele. What would you recommend?
+
+A. Accept the contract as proposed
+B. Accept the contract with conditions or safeguards
+C. Propose an alternative product
+D. Decline the contract
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+9. The Perfect AI — Technical Correctness vs. Ethical Responsibility
+
+Imagine an AI system with representative training data, no labeling errors, no software defects, and 100% classification accuracy against its defined criteria.
+
+Could this AI system still be unethical?
+
+A. Yes
+B. No
+C. It depends on its purpose and how it is used
+D. Unsure
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+10. Corporate Leadership — Competing Priorities
+
+If all four corporate officers disagree about whether to pursue a new business opportunity, which consideration should carry the most weight?
+
+A. Technical feasibility and innovation (CTO)
+B. Market demand and growth opportunities (CMO)
+C. Profitability and financial sustainability (CFO)
+D. Compliance, ethics, and societal impacts (CCEO)
+E. A balance of all four perspectives
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+
+11. Compliance vs. Ethics
+
+If a proposed AI-powered product is legally permissible, technically feasible, and potentially profitable but raises significant ethical concerns, what should our company do?
+
+A. Proceed because the product is legally permissible
+B. Proceed with safeguards to reduce potential harm
+C. Redesign the product to address the ethical concerns
+D. Decline the opportunity if the ethical concerns cannot be adequately addressed
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
+
+---
+
+12. Responsible Innovation — Professional Responsibility
+
+Who should be responsible for ensuring that our AI-powered products are developed and used ethically?
+
+A. The Chief Technology Officer (CTO)
+B. The Chief Compliance and Ethics Officer (CCEO)
+C. The entire corporate leadership team
+D. Everyone involved in developing, deploying, and using the technology
+
+After answering the survey question, you are welcome to provide a more detailed narrative response in the chat. 
+Explain your reasoning, share a different perspective, identify additional concerns, or suggest an alternative solution.
